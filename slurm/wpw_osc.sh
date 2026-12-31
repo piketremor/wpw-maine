@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=wpw_analysis
-#SBATCH --account=PAS0000          # <-- replace with your OSC project
+#SBATCH --account=PUOM0025
 #SBATCH --time=4:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
@@ -15,10 +15,10 @@
 module load R/4.4.1-gnu12.3
 
 ## Set paths — edit to match your OSC filesystem
-WORK_DIR=/fs/ess/PAS0000/wpw_analysis    # <-- your project scratch
-ZENODO_WS=/fs/ess/PAS0000/zenodo_ws_v1  # <-- Zenodo WS data
-SOIL_DIR=/fs/ess/PAS0000/NF_soil_rasters # <-- 20m soil rasters
-DATA_DIR=/fs/ess/PAS0000/wpw_data        # <-- FIA csvs + secretlocs
+WORK_DIR=/fs/ess/PUOM0025/wpw-maine
+ZENODO_WS=/users/PUOM0008/premerm/deliverables/zenodo_ws_v1
+SOIL_DIR=/fs/ess/PUOM0025/premerm/NF_pipeline/11_properties_20m_final
+FIA_DIR=/fs/scratch/PUOM0008/crsfaaron/fia_datamart_20261221
 
 mkdir -p ${WORK_DIR}
 cd ${WORK_DIR}
@@ -27,13 +27,13 @@ echo "Job started: $(date)"
 echo "Node: $(hostname)"
 echo "Cores: ${SLURM_CPUS_PER_TASK}"
 
-Rscript --vanilla WPW_analysis_v2.R \
-  --tree_csv    ${DATA_DIR}/MEFIA_09.26.2024.csv \
-  --cond_csv    ${DATA_DIR}/ME_COND.csv \
-  --locs_csv    ${DATA_DIR}/secretlocs.csv \
+Rscript --vanilla ${WORK_DIR}/analysis/WPW_analysis_v2.R \
+  --tree_csv    ${FIA_DIR}/ME_TREE.csv \
+  --cond_csv    ${FIA_DIR}/ME_COND.csv \
+  --locs_csv    /users/PUOM0008/premerm/fia_restricted/secretlocs.csv \
   --zenodo_ws   ${ZENODO_WS} \
   --soil_dir    ${SOIL_DIR} \
-  --terrain_tif ${DATA_DIR}/Maine_2023Stack_v2.tif \
+  --terrain_tif /fs/scratch/PUOM0008/premerm/dsm_inputs/Maine_2023Stack_v2.tif \
   --out_dir     ${WORK_DIR}/output \
   --ncores      ${SLURM_CPUS_PER_TASK}
 
